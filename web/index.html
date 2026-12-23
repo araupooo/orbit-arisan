@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitArisan — transparent arisan on Stellar testnet</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 880px; padding: 0 1rem; line-height: 1.5; }
+  h1 { margin-bottom: .2rem; } .sub { color: #555; margin-top: 0; }
+  input { width: 100%; padding: .6rem; font-family: monospace; font-size: .85rem; box-sizing: border-box; }
+  button { padding: .6rem 1.2rem; margin-top: .5rem; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: .85rem; }
+  th, td { border: 1px solid #ccc; padding: .4rem .5rem; text-align: left; word-break: break-all; }
+  .in { color: #0a7d2c; font-weight: 600; } .out { color: #b35c00; font-weight: 600; }
+  #status { margin-top: 1rem; color: #555; }
+</style>
+</head>
+<body>
+<h1>OrbitArisan</h1>
+<p class="sub">Rotating savings (arisan / ROSCA) with every contribution and payout
+verifiable on Stellar testnet. Paste an escrow account to audit its rounds live from Horizon.</p>
+
+<label>Escrow account (testnet public key)
+  <input id="escrow" placeholder="G..." autocomplete="off">
+</label>
+<button id="load">Audit rounds</button>
+<p id="status"></p>
+<table id="tbl" hidden>
+  <thead><tr><th>When (UTC)</th><th>Direction</th><th>Amount (XLM)</th><th>Counterparty</th><th>Memo</th><th>Tx</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const HORIZON = "https://horizon-testnet.stellar.org";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+document.getElementById("load").addEventListener("click", async () => {
+  const account = document.getElementById("escrow").value.trim();
+  const status = document.getElementById("status");
+  const tbl = document.getElementById("tbl");
+  const tbody = tbl.querySelector("tbody");
+  tbody.innerHTML = ""; tbl.hidden = true;
+  if (!/^G[A-Z2-7]{55}$/.test(account)) { status.textContent = "That is not a Stellar public key."; return; }
+  status.textContent = "Reading Horizon testnet…";
+  try {
+    const res = await fetch(`${HORIZON}/accounts/${account}/payments?order=asc&limit=100`);
+    if (!res.ok) throw new Error("Horizon returned " + res.status);
+    const records = (await res.json())._embedded.records.filter(r => r.type === "payment");
+    if (!records.length) { status.textContent = "No payments found for this account."; return; }
+    for (const r of records) {
+      const incoming = r.to === account;
+      const tr = document.createElement("tr");
+      tr.innerHTML =
+        `<td>${esc(r.created_at)}</td>` +
+        `<td class="${incoming ? "in" : "out"}">${incoming ? "contribution in" : "pot out"}</td>` +
+        `<td>${esc(r.amount)}</td>` +
+        `<td>${esc(incoming ? r.from : r.to)}</td>` +
+        `<td>${esc(r.transaction_hash.slice(0, 8))}…</td>` +
+        `<td><a href="https://stellar.expert/explorer/testnet/tx/${esc(r.transaction_hash)}" target="_blank" rel="noopener">explorer</a></td>`;
+      tbody.appendChild(tr);
+    }
+    tbl.hidden = false;
+    status.textContent = `${records.length} payments. Contributions in should equal pots out over a full cycle.`;
+  } catch (e) {
+    status.textContent = "Could not read Horizon: " + e.message;
+  }
+});
+
+// Prefill from ?escrow=G... so judges can deep-link an audit.
+const prefill = new URLSearchParams(location.search).get("escrow");
+if (prefill) { document.getElementById("escrow").value = prefill; document.getElementById("load").click(); }
+</script>
+</body>
+</html>
