@@ -18,15 +18,15 @@
 <body>
 <h1>OrbitArisan</h1>
 <p class="sub">Rotating savings (arisan / ROSCA) with every contribution and payout
-verifiable on Stellar testnet. Paste an escrow account to audit its rounds live from Horizon.</p>
+verifiable on Stellar testnet. Paste an escrow account to view its payments and memos live from Horizon. This page is a payment viewer, not a full audit: it does not validate rounds, winners, or totals against a schedule. Use the verify command for the full 14-check audit.</p>
 
 <label>Escrow account (testnet public key)
   <input id="escrow" placeholder="G..." autocomplete="off">
 </label>
-<button id="load">Audit rounds</button>
+<button id="load">View payments</button>
 <p id="status"></p>
 <table id="tbl" hidden>
-  <thead><tr><th>When (UTC)</th><th>Direction</th><th>Amount (XLM)</th><th>Counterparty</th><th>Memo</th><th>Tx</th></tr></thead>
+  <thead><tr><th>When (UTC)</th><th>Direction</th><th>Amount (XLM)</th><th>Counterparty</th><th>Memo (from transaction)</th><th>Tx hash</th></tr></thead>
   <tbody></tbody>
 </table>
 
@@ -47,26 +47,34 @@ document.getElementById("load").addEventListener("click", async () => {
     if (!res.ok) throw new Error("Horizon returned " + res.status);
     const records = (await res.json())._embedded.records.filter(r => r.type === "payment");
     if (!records.length) { status.textContent = "No payments found for this account."; return; }
+    // Memo lives on the transaction, not the payment record: fetch each tx.
+    const memos = {};
+    await Promise.all([...new Set(records.map(r => r.transaction_hash))].map(async h => {
+      try { const t = await (await fetch(`${HORIZON}/transactions/${h}`)).json(); memos[h] = t.memo || ""; }
+      catch { memos[h] = ""; }
+    }));
     for (const r of records) {
       const incoming = r.to === account;
+      const memo = memos[r.transaction_hash] || "";
+      const label = memo.startsWith("OA:c:") ? "contribution in (memo)" : memo.startsWith("OA:p:") ? "pot out (memo)" : incoming ? "incoming (no OA memo)" : "outgoing (no OA memo)";
       const tr = document.createElement("tr");
       tr.innerHTML =
         `<td>${esc(r.created_at)}</td>` +
         `<td class="${incoming ? "in" : "out"}">${incoming ? "contribution in" : "pot out"}</td>` +
         `<td>${esc(r.amount)}</td>` +
         `<td>${esc(incoming ? r.from : r.to)}</td>` +
-        `<td>${esc(r.transaction_hash.slice(0, 8))}…</td>` +
+        `<td>${esc(memo || "—")}</td>` + `<td>${esc(r.transaction_hash.slice(0, 8))}…</td>` +
         `<td><a href="https://stellar.expert/explorer/testnet/tx/${esc(r.transaction_hash)}" target="_blank" rel="noopener">explorer</a></td>`;
       tbody.appendChild(tr);
     }
     tbl.hidden = false;
-    status.textContent = `${records.length} payments. Contributions in should equal pots out over a full cycle.`;
+    status.textContent = `${records.length} payments shown. Viewer only: no schedule validation. Run the verify command for PASS/FAIL audit.`;
   } catch (e) {
     status.textContent = "Could not read Horizon: " + e.message;
   }
 });
 
-// Prefill from ?escrow=G... so judges can deep-link an audit.
+// Prefill from ?escrow=G... so judges can deep-link the viewer.
 const prefill = new URLSearchParams(location.search).get("escrow");
 if (prefill) { document.getElementById("escrow").value = prefill; document.getElementById("load").click(); }
 </script>
