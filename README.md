@@ -51,9 +51,12 @@ the organiser's notebook.
   confirms every contribution and payout amount, sender, recipient and
   memo. It trusts nothing in the evidence file except the account IDs
   and tx hashes to look up.
-- **Browser audit page.** `web/index.html` is a dependency-free page that
-  reads Horizon directly: paste an escrow account and see contributions
-  in vs pots out, with explorer links. Deep-linkable via `?escrow=G...`.
+- **Browser payment viewer.** `web/index.html` is a dependency-free page
+  that reads Horizon directly: paste an escrow account and see its
+  payments with real transaction memos and explorer links. It is a
+  viewer, not a full audit: it does not validate rounds, winners or
+  totals against a schedule. The `verify` command is the audit.
+  Deep-linkable via `?escrow=G...`.
 
 Why Stellar: sub-cent fees and ~5 second finality make small, frequent
 group contributions practical; anchors and stablecoins (USDC on Stellar)
@@ -77,7 +80,7 @@ the corridor ROSCAs already serve informally.
      v
  anyone:  verify  ->  re-reads Horizon, recomputes draw order from seed,
                       checks all 14 items below, exit 0 only if all pass
- anyone:  web/index.html?escrow=G...  ->  live audit view from Horizon
+ anyone:  web/index.html?escrow=G...  ->  live payment viewer from Horizon
 ```
 
 - `src/orbit_arisan/core.py` — pure ROSCA logic: draw, plan, memos.
@@ -89,7 +92,7 @@ the corridor ROSCAs already serve informally.
   evidence; `verify` re-checks evidence against Horizon. The check logic
   (`check_evidence`) is a pure function, so tamper cases are tested
   offline in `tests/test_verify.py`.
-- `web/index.html` — dependency-free Horizon audit page.
+- `web/index.html` — dependency-free Horizon payment viewer (memos fetched per transaction; no schedule validation).
 - `evidence/` — the published 23 Dec 2026 testnet run: machine-readable
   evidence plus demo/verify logs.
 
@@ -224,7 +227,7 @@ PYTHONPATH=src .venv/bin/python -m orbit_arisan verify --evidence evidence/testn
 # 3. Run your own full arisan cycle on Stellar testnet (~1-2 minutes)
 PYTHONPATH=src .venv/bin/python -m orbit_arisan demo --members 3 --contribution 10 --out evidence/my-run.json
 
-# 4. Browser audit page (any static server)
+# 4. Browser payment viewer (any static server)
 python3 -m http.server --directory web 8000
 # open http://localhost:8000/?escrow=GDIIKF6U6NOS2BHXYQOEG26EY4YXFBSCAHT2QCRCZEWCSNS5YBZANZW2
 ```

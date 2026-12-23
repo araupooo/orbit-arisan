@@ -10,7 +10,7 @@ python3 -m venv .venv
 PYTHONPATH=src .venv/bin/python tests/test_verify.py                  # verifier tamper tests
 PYTHONPATH=src .venv/bin/python -m orbit_arisan demo --members 3 --contribution 10
 PYTHONPATH=src .venv/bin/python -m orbit_arisan verify --evidence evidence/testnet-run.json
-python3 -m http.server --directory web 8000                           # audit page
+python3 -m http.server --directory web 8000                           # payment viewer
 ```
 
 - `demo` creates Friendbot-funded testnet accounts and runs a full arisan
