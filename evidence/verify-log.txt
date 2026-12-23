@@ -1,0 +1,17 @@
+[PASS] draw seed matches published commitment
+[PASS] payout order reproduced from seed: ['member-2', 'member-3', 'member-1']
+[PASS] round 1 contribution from member-1  https://stellar.expert/explorer/testnet/tx/c3b0c8e0f8a80def9fa62c97f932ee40f87b56c47530a1d4494d3bfa84156ba7
+[PASS] round 1 contribution from member-2  https://stellar.expert/explorer/testnet/tx/4821063a89784aac772eacd4f1013273837a50910a88bcf607dde3d8ad846d07
+[PASS] round 1 contribution from member-3  https://stellar.expert/explorer/testnet/tx/c5919be5e36494d0190e64ea813fdf937f3fb0950c5b7f3f58d8dbc34711450b
+[PASS] round 1 pot 30 XLM -> member-2  https://stellar.expert/explorer/testnet/tx/4f7f3c828c3d573085fa7a1508be1497e962c033f7f824b36c648f8d9ff8d419
+[PASS] round 2 contribution from member-1  https://stellar.expert/explorer/testnet/tx/e113b27d3ddd1e8443ff73449c6f12538fc6fdac8f0f1ab14ac8e761f0cd481f
+[PASS] round 2 contribution from member-2  https://stellar.expert/explorer/testnet/tx/7bfa19c921d35c4feb26ce4ba09a8465dae6aa0c447fced5b95ff1a35bd14814
+[PASS] round 2 contribution from member-3  https://stellar.expert/explorer/testnet/tx/88c9a952694e3d95dafb7356f614daa354e2d48853a65f2aefe3034d95de7d67
+[PASS] round 2 pot 30 XLM -> member-3  https://stellar.expert/explorer/testnet/tx/48350492b6ffc6a3186e506280a191b17230d8ca66b594f9343c40f758b712e1
+[PASS] round 3 contribution from member-1  https://stellar.expert/explorer/testnet/tx/6cf65fbe76def7cf8767f255fda4929f880e49e5a8796faeeeaae0ff77e279f2
+[PASS] round 3 contribution from member-2  https://stellar.expert/explorer/testnet/tx/e6e98425168841af830591696d5322e35d73586bc8b883dd979538baf0cedfbe
+[PASS] round 3 contribution from member-3  https://stellar.expert/explorer/testnet/tx/10fe69c2f282e6b6fb6f61c5283780160aeba365441eecfe3b5f582353966008
+[PASS] round 3 pot 30 XLM -> member-1  https://stellar.expert/explorer/testnet/tx/8ea58be36b6c2367468def1ffc004d6786282b814fef8383fe0a31b6f85bf1c2
+
+14/14 checks passed
+VERDICT: ALL CHECKS PASS
